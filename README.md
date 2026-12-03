@@ -6,6 +6,10 @@ account from a supported social network. The module uses
 OpenID Connect flows and stores the provider identity next to the Magento
 customer account.
 
+[![Latest Stable Version](https://poser.pugx.org/magepow/social-login/v/stable)](https://packagist.org/packages/magepow/social-login)
+[![Total Downloads](https://poser.pugx.org/magepow/social-login/downloads)](https://packagist.org/packages/magepow/social-login)
+[![Daily Downloads](https://poser.pugx.org/magepow/social-login/d/daily)](https://packagist.org/packages/magepow/social-login)
+
 ## Features
 
 - Sign in and account creation from the customer login and customer create
