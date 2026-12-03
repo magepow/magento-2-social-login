@@ -171,7 +171,7 @@ Magento project.
 
 ## Support
 
-- Documentation: https://magepow.com/docs
+- Documentation: https://docs.magepow.com
 - Support: https://magepow.com/contact
 
 ## License
