@@ -1,9 +1,3 @@
-| Field | Value |
-| --- | --- |
-| Version | 2.0.0 |
-| Last updated | 2026-12-03 |
-| Owner | Magepow |
-
 # Magento 2 Social Login
 
 Magepow Social Login lets customers sign in to a Magento 2 storefront with an
