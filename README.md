@@ -1,135 +1,181 @@
-[<img src="https://github.com/magepow/themeforest/blob/master/shopify/shopify_affiliate.jpg" >](https://shopify.pxf.io/VyL446)
+| Field | Value |
+| --- | --- |
+| Version | 2.0.0 |
+| Last updated | 2026-12-03 |
+| Owner | Magepow |
 
-## Magento 2 Social Login Extension Free
-**Magento 2 Social Login Extension Free** allows customers to create or log in to an account quickly and conveniently without going through all the complicated and unnecessary registration steps. Support login with famous channels like Facebook, Google, LinkedIn, Twitter, Reddit.
+# Magento 2 Social Login
 
-[![Latest Stable Version](https://poser.pugx.org/magepow/social-login/v/stable)](https://packagist.org/packages/magepow/social-login)
-[![Total Downloads](https://poser.pugx.org/magepow/social-login/downloads)](https://packagist.org/packages/magepow/social-login)
-[![Daily Downloads](https://poser.pugx.org/magepow/social-login/d/daily)](https://packagist.org/packages/magepow/social-login)
+Magepow Social Login lets customers sign in to a Magento 2 storefront with an
+account from a supported social network. The module uses
+[Hybridauth 3](https://github.com/hybridauth/hybridauth) for the OAuth 2.0 and
+OpenID Connect flows and stores the provider identity next to the Magento
+customer account.
 
+## Features
 
-### 1. Highlight Features
- * Quickly login step with five most common social channels
- * Easy to change the personal information after registering
+- Sign in and account creation from the customer login and customer create
+  pages.
+- Supported providers: Facebook, Google, Microsoft, LinkedIn, X, GitHub,
+  Discord and Reddit.
+- Automatic account creation for new customers, with an optional welcome email
+  that contains a password setup link.
+- Account linking by email only when the provider returns a verified email
+  address.
+- Optional placeholder email addresses for providers that never expose an
+  email address, such as Reddit.
+- Provider buttons sorted by a configurable sort order.
+- Configurable Facebook Graph API version and Microsoft tenant.
+- Provider tokens and OAuth state are stored in the Magento customer session,
+  not in the native PHP session.
+- CSP safe redirect handling: Hybridauth redirects are converted into Magento
+  redirect results instead of calling `header()` and `exit()`.
 
-### 2. How to install Magento 2 Social Login extension Free
-#### ✓ Install Magepow Social Login via composer (recommend)
-Run the following command in Magento 2 root folder:
+## Requirements
 
-```
+- Magento 2.4.9 or later.
+- PHP 8.3 or later.
+- `hybridauth/hybridauth` 3.13 or later.
+
+## Installation
+
+Install the package with Composer:
+
+```bash
 composer require magepow/social-login
-php bin/magento setup:upgrade
-php bin/magento setup:static-content:deploy -f
+bin/magento module:enable Magepow_SocialLogin
+bin/magento setup:upgrade
+bin/magento setup:di:compile
+bin/magento cache:flush
 ```
 
-### 3. Magepow Social Login user guide
-Go to `Admin Panel > Stores > Settings > Configuration > Magepow > Social Login`
-#### General
- * Enable - Select “Yes” to allow customers sign in quickly via social networking sites they are using.
- * Show Social Login Buttons on - Select display page(s) with social login buttons.
- 
-![config-module-img](https://github.com/magepow/magento-2-social-login/blob/main/media/general.png)
+When the module is copied to `app/code/Magepow/SocialLogin` manually, add the
+Hybridauth dependency to the Magento project before running the Magento
+commands:
 
-#### Facebook Sign In
- * Enable - Select “Yes” to show Sign in with Facebook button
- * Sort Order - The order to show social login buttons. Order will be arranged as following: number, special symbol, uppercase, lowercase.
- * Instruction to create Facebook API (getting Facebook App ID and Facebook App Secret) can be found [here](https://docs.alothemes.com/m2/extension/sociallogin/how-to-configure-facebook-api.html).
- 
-![config-module-img](https://github.com/magepow/magento-2-social-login/blob/main/media/facebook_tab.png)
+```bash
+composer require hybridauth/hybridauth:^3.13
+```
 
-##### Login using Facebook account
-![config-module-img](https://github.com/magepow/magento-2-social-login/blob/main/media/login_facebook.png)
-Facebook Login dialog will be shown after clicking on Sign in with Facebook button.
+## Configuration
 
-For more details on how to login using other media accounts and how to get the API, please take a look at this [documentation](https://docs.alothemes.com/m2/extension/sociallogin/#howto_use_extension).
+Open **Stores > Configuration > Magepow > Social Login** in the Magento admin.
 
-## Donation
+The **General** group controls module wide behavior:
 
-If this project help you reduce time to develop, you can give me a cup of coffee :) 
+| Setting | Description |
+| --- | --- |
+| Enable | Turns the storefront buttons on or off. |
+| Show social login buttons on | Selects the customer login page, the customer create page, or both. |
+| Create customer accounts automatically | When disabled, only existing customers can sign in. |
+| Send welcome email with password setup link | Sends the Magento new account email after the account is created. |
+| Allow accounts without an email address | Generates a non routable placeholder address for providers that do not share an email. |
 
-[![paypal](https://www.paypalobjects.com/en_US/i/btn/btn_donateCC_LG.gif)](https://www.paypal.com/paypalme/alopay)
+Each provider group contains the client credentials, an optional sort order and
+a read only callback URL. Register the callback URL shown in the admin at the
+provider:
 
+| Provider | Callback URL |
+| --- | --- |
+| Facebook | `https://store.example.com/sociallogin/social/login?type=facebook` |
+| Google | `https://store.example.com/sociallogin/social/login?type=google` |
+| Microsoft | `https://store.example.com/sociallogin/social/login?type=microsoft` |
+| LinkedIn | `https://store.example.com/sociallogin/social/login?type=linkedin` |
+| X | `https://store.example.com/sociallogin/social/login?type=twitter` |
+| GitHub | `https://store.example.com/sociallogin/social/login?type=github` |
+| Discord | `https://store.example.com/sociallogin/social/login?type=discord` |
+| Reddit | `https://store.example.com/sociallogin/social/login?type=reddit` |
 
-**[Our Magento 2 Extensions](https://magepow.com/magento-2-extensions.html)**
+The X provider keeps the `twitter` configuration code for backward
+compatibility with existing installations.
 
-* [Magento 2 Recent Sales Notification](https://magepow.com/magento-2-recent-order-notification.html)
+### Provider notes
 
-* [Magento 2 Categories Extension](https://magepow.com/magento-categories-extension.html)
+- **Facebook** uses the Graph API version configured in the admin. Update the
+  version when Meta retires the current Graph API version.
+- **Microsoft** uses the Microsoft identity platform. The tenant may be
+  `common`, `organizations`, `consumers`, a tenant ID, or a verified domain.
+- **X** uses OAuth 2.0 with PKCE and requests the `users.email` scope. Email
+  delivery depends on the access level of the X application.
+- **Reddit** never returns an email address. Enable placeholder email addresses
+  to create accounts from Reddit profiles.
+- **GitHub** requests the `user:email` scope and uses the primary verified
+  email address.
 
-* [Magento 2 Sticky Cart](https://magepow.com/magento-sticky-cart.html)
+## Security model
 
-* [Magento 2 Ajax Contact](https://magepow.com/magento-ajax-contact-form.html)
+- A provider identity is matched to a customer by the stored provider
+  identifier before any email lookup happens.
+- An existing customer is linked to a provider automatically only when the
+  provider returns a verified email address. Otherwise the customer must sign
+  in with the existing password first.
+- Placeholder email addresses use the reserved `example.com` domain and cannot
+  receive mail.
+- Provider application secrets use Magento's encrypted configuration backend.
+  The `Setup/Patch/Data/EncryptProviderSecrets` patch encrypts values that were
+  stored in plain text by earlier versions.
+- Provider error details are written to the Magento log. Customers only see a
+  generic message.
+- The callback URL is generated from the store base URL, so the module works in
+  the storefront and in the admin configuration scope.
 
-* [Magento 2 Lazy Load](https://magepow.com/magento-lazy-load.html)
+## Architecture
 
-* [Magento 2 Mutil Translate](https://magepow.com/magento-multi-translate.html)
+| Path | Responsibility |
+| --- | --- |
+| `Model/Config.php` | Typed access to the module configuration. |
+| `Model/Provider/Registry.php` | Supported providers, adapter classes and scopes. |
+| `Model/Provider/Authenticator.php` | Builds the Hybridauth configuration and authenticates the customer. |
+| `Model/Hybridauth/Factory.php` | Creates Hybridauth instances and installs the redirect handler. |
+| `Model/Hybridauth/SessionStorage.php` | Hybridauth storage backed by the Magento customer session. |
+| `Model/Customer/AccountManager.php` | Resolves a provider profile to a Magento customer. |
+| `Model/ResourceModel/Social.php` | Stores and looks up provider identities. |
+| `Controller/Social/Login.php` | Handles the authorization start and callback requests. |
+| `ViewModel/SocialButtons.php` | Provides the storefront buttons. |
 
-* [Magento 2 Instagram Integration](https://magepow.com/magento-2-instagram.html)
+## Database
 
-* [Magento 2 Lookbook Pin Products](https://magepow.com/lookbook-pin-products.html)
+The module creates the `magepow_social_login` table with a declarative schema
+(`etc/db_schema.xml`). The table stores the provider identifier, the provider
+code, the customer identifier, the creation date and the welcome email flag.
+A foreign key removes the relation when the customer is deleted.
 
-* [Magento 2 Product Slider](https://magepow.com/magento-product-slider.html)
+## Testing
 
-* [Magento 2 Product Banner](https://magepow.com/magento-2-banner-slider.html)
+Run the unit tests from the Magento root directory:
 
-**[Our Magento 2 services](https://magepow.com/magento-services.html)**
+```bash
+vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist app/code/Magepow/SocialLogin/Test/Unit
+```
 
-* [PSD to Magento 2 Theme Conversion](https://alothemes.com/psd-to-magento-theme-conversion.html)
+Run the static checks:
 
-* [Magento 2 Speed Optimization Service](https://magepow.com/magento-speed-optimization-service.html)
+```bash
+vendor/bin/phpcs --standard=Magento2 app/code/Magepow/SocialLogin
+vendor/bin/phpmd app/code/Magepow/SocialLogin text dev/tests/static/testsuite/Magento/Test/Php/_files/phpmd/ruleset.xml
+```
 
-* [Magento 2 Security Patch Installation](https://magepow.com/magento-security-patch-installation.html)
+The unit tests cover the provider registry, the configuration reader, the
+Hybridauth session storage, the provider authenticator, the customer account
+resolver, the social login button view model, the secret encryption patch and
+the login controller error paths. They do not contact a social network. The
+tests require the `hybridauth/hybridauth` package to be installed in the
+Magento project.
 
-* [Magento 2 Website Maintenance Service](https://magepow.com/website-maintenance-service.html)
+## Limitations
 
-* [Magento 2 Professional Installation Service](https://magepow.com/professional-installation-service.html)
+- Social login requires HTTPS in production so that provider callbacks and
+  secure cookies work correctly.
+- Email based account linking depends on the verification data returned by the
+  provider.
+- Accounts created with a placeholder email address cannot receive store
+  emails until the customer adds a real address.
 
-* [Magento 2 Upgrade Service](https://magepow.com/magento-upgrade-service.html)
+## Support
 
-* [Magento 2 Customization Service](https://magepow.com/customization-service.html)
+- Documentation: https://magepow.com/docs
+- Support: https://magepow.com/contact
 
-* [Hire Magento 2 Developer](https://magepow.com/hire-magento-developer.html)
+## License
 
-**[Our Magento 2 Themes](https://alothemes.com/)**
-
-* [Expert Multipurpose Responsive Magento 2 Theme](https://1.envato.market/c/1314680/275988/4415?u=https://themeforest.net/item/expert-premium-responsive-magento-2-and-1-support-rtl-magento-2-/21667789)
-
-* [Gecko Premium Responsive Magento 2 Theme](https://1.envato.market/c/1314680/275988/4415?u=https://themeforest.net/item/gecko-responsive-magento-2-theme-rtl-supported/24677410)
-
-* [Milano Fashion Responsive Magento 2 Theme](https://1.envato.market/c/1314680/275988/4415?u=https://themeforest.net/item/milano-fashion-responsive-magento-1-2-theme/12141971)
-
-* [Electro 2 Responsive Magento 2 Theme](https://1.envato.market/c/1314680/275988/4415?u=https://themeforest.net/item/electro2-premium-responsive-magento-2-rtl-supported/26875864)
-
-* [Electro Responsive Magento 2 Theme](https://1.envato.market/c/1314680/275988/4415?u=https://themeforest.net/item/electro-responsive-magento-1-2-theme/17042067)
-
-* [Pizzaro Food responsive Magento 2 Theme](https://1.envato.market/c/1314680/275988/4415?u=https://themeforest.net/item/pizzaro-food-responsive-magento-1-2-theme/19438157)
-
-* [Biolife organic responsive Magento 2 Theme](https://1.envato.market/c/1314680/275988/4415?u=https://themeforest.net/item/biolife-organic-food-magento-2-theme-rtl-supported/25712510)
-
-* [Market responsive Magento 2 Theme](https://1.envato.market/c/1314680/275988/4415?u=https://themeforest.net/item/market-responsive-magento-2-theme/22997928)
-
-* [Kuteshop responsive Magento 2 Theme](https://1.envato.market/c/1314680/275988/4415?u=https://themeforest.net/item/kuteshop-multipurpose-responsive-magento-1-2-theme/12985435)
-
-* [Bencher - Responsive Magento 2 Theme](https://1.envato.market/c/1314680/275988/4415?u=https://themeforest.net/item/bencher-responsive-magento-1-2-theme/15787772)
-
-* [Supermarket Responsive Magento 2 Theme](https://1.envato.market/c/1314680/275988/4415?u=https://themeforest.net/item/supermarket-responsive-magento-1-2-theme/18447995)
-
-**[Our Shopify Themes](https://themeforest.net/user/alotheme)**
-
-* [Dukamarket - Multipurpose Shopify Theme](https://1.envato.market/c/1314680/275988/4415?u=https://themeforest.net/item/dukamarket-multipurpose-shopify-theme/36158349)
-
-* [Ohey - Multipurpose Shopify Theme](https://1.envato.market/c/1314680/275988/4415?u=https://themeforest.net/item/ohey-multipurpose-shopify-theme/34624195)
-
-* [Flexon - Multipurpose Shopify Theme](https://1.envato.market/c/1314680/275988/4415?u=https://themeforest.net/item/flexon-multipurpose-shopify-theme/33461048)
-
-**[Our Shopify App](https://apps.shopify.com/partners/maggicart)**
-
-* [Magepow Infinite Scroll](https://apps.shopify.com/magepow-infinite-scroll)
-
-* [Magepow Promotionbar](https://apps.shopify.com/magepow-promotionbar)
-
-* [Magepow Size Chart](https://apps.shopify.com/magepow-size-chart)
-
-**[Our WordPress Theme](https://themeforest.net/user/alotheme/portfolio)**
-
-* [SadesMarket - Multipurpose WordPress Theme](https://1.envato.market/c/1314680/275988/4415?u=https://themeforest.net/item/sadesmarket-multipurpose-wordpress-theme/35369933)
+MIT. See [LICENSE](LICENSE).

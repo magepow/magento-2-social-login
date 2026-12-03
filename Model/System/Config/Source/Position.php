@@ -1,26 +1,39 @@
 <?php
+/**
+ * Copyright © Magepow. All rights reserved.
+ * See LICENSE for license details.
+ */
+declare(strict_types=1);
+
 namespace Magepow\SocialLogin\Model\System\Config\Source;
 
-use Magento\Framework\Option\ArrayInterface;
+use Magento\Framework\Data\OptionSourceInterface;
 
-class Position implements ArrayInterface
+/**
+ * Customer pages on which the social login buttons can be displayed.
+ */
+class Position implements OptionSourceInterface
 {
-    const PAGE_LOGIN  = 1;
-    const PAGE_CREATE = 2;
-    const PAGE_POPUP  = 3;
-    const PAGE_AUTHEN = 4;
+    /**
+     * Customer login page.
+     */
+    public const PAGE_LOGIN = 1;
 
     /**
-     * Options getter
-     *
-     * @return array
+     * Customer account creation page.
      */
-    public function toOptionArray()
+    public const PAGE_CREATE = 2;
+
+    /**
+     * Retrieve the option list.
+     *
+     * @return array<int, array{value: int, label: \Magento\Framework\Phrase}>
+     */
+    public function toOptionArray(): array
     {
         return [
-            ['value' => '', 'label' => __('-- Please Select --')],
-            ['value' => self::PAGE_LOGIN, 'label' => __('Customer Login Page')],
-            ['value' => self::PAGE_CREATE, 'label' => __('Customer Create Page')]
+            ['value' => self::PAGE_LOGIN, 'label' => __('Customer login page')],
+            ['value' => self::PAGE_CREATE, 'label' => __('Customer create page')],
         ];
     }
 }

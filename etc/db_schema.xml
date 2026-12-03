@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Magepow. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="magepow_social_login" resource="default" engine="innodb" comment="Social Login">
+        <column xsi:type="int" name="social_customer_id" padding="11" unsigned="true" nullable="false"
+                identity="true" comment="Social Customer ID"/>
+        <column xsi:type="varchar" name="social_id" length="255" nullable="false" comment="Social ID"/>
+        <column xsi:type="int" name="customer_id" padding="10" unsigned="true" nullable="false"
+                comment="Customer ID"/>
+        <column xsi:type="int" name="is_send_password_email" padding="10" unsigned="true"
+                nullable="false" default="0" comment="Is Send Password Email"/>
+        <column xsi:type="varchar" name="type" length="255" nullable="false" default="" comment="Provider"/>
+        <column xsi:type="timestamp" name="social_created_at" on_update="false" nullable="false"
+                default="CURRENT_TIMESTAMP" comment="Social Created At"/>
+        <column xsi:type="varchar" name="status" length="50" nullable="true" comment="Status"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="social_customer_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="MAGEPOW_SOCIAL_LOGIN_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID"
+                    table="magepow_social_login" column="customer_id"
+                    referenceTable="customer_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="MAGEPOW_SOCIAL_LOGIN_SOCIAL_ID_TYPE" indexType="btree">
+            <column name="social_id"/>
+            <column name="type"/>
+        </index>
+        <index referenceId="MAGEPOW_SOCIAL_LOGIN_CUSTOMER_ID" indexType="btree">
+            <column name="customer_id"/>
+        </index>
+    </table>
+</schema>

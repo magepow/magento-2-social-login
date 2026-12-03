@@ -1,43 +1,47 @@
 <?php
-$availableSocials = $block->getAvailableSocials();
-$childBlock = $block->getChildBlock('request.info');
+/**
+ * Copyright © Magepow. All rights reserved.
+ * See LICENSE for license details.
+ */
+declare(strict_types=1);
 
-if ($block->canShow() && sizeof($availableSocials)):
-    ?>
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Magepow\SocialLogin\ViewModel\SocialButtons $viewModel */
+
+$viewModel = $block->getViewModel();
+
+if (!$viewModel instanceof \Magepow\SocialLogin\ViewModel\SocialButtons) {
+    return;
+}
+
+$buttons = $viewModel->getButtons();
+?>
+<?php if ($viewModel->canShow() && $buttons): ?>
     <div class="block social-login-authentication-channel account-social-login">
         <div class="block-content">
-            <?php foreach ($availableSocials as $key => $social): ?>
-                <div class="actions-toolbar social-btn social-btn-actions-toolbar <?= $key ?>-login">
-                    <a class="btn btn-block btn-social btn-<?= $block->getBtnKey($key) ?>"
-                       data-mage-init='{"socialProvider": {"url": "<?= $social['login_url'] ?>", "label": "<?= __('Login By %1', $social['label']) ?>"}}'>
-                        
-                        <?= __('Sign in with %1', $social['label']) ?>
+            <?php foreach ($buttons as $button): ?>
+                <?php
+                $mageInit = json_encode(
+                    [
+                        'socialProvider' => [
+                            'url' => $button['url'],
+                            'label' => $button['code'],
+                        ],
+                    ],
+                    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
+                );
+                $label = __('Sign in with %1', $button['label']);
+                ?>
+                <div class="actions-toolbar social-btn social-btn-actions-toolbar <?= $escaper->escapeHtmlAttr($button['code']) ?>-login">
+                    <a class="btn btn-block btn-social btn-<?= $escaper->escapeHtmlAttr($button['css_class']) ?>"
+                       href="<?= $escaper->escapeUrl($button['url']) ?>"
+                       aria-label="<?= $escaper->escapeHtmlAttr($label) ?>"
+                       data-mage-init="<?= $escaper->escapeHtmlAttr((string)$mageInit) ?>">
+                        <?= $escaper->escapeHtml($label) ?>
                     </a>
                 </div>
             <?php endforeach; ?>
         </div>
     </div>
 <?php endif; ?>
-<?php if ($childBlock && $childBlock->isRequireMoreInfo()): ?>
-    <div id="social-login-popup" class="white-popup mfp-with-anim mfp-hide"
-         data-mage-init='{"Magepow_SocialLogin/js/popup":<?= $childBlock->getFormParams() ?>}'>
-        <?= $block->getChildHtml('request.info') ?>
-    </div>
-<?php endif; ?>
-<style type="text/css">
-    .request-popup{
-        overflow-y: unset;
-        max-width: 800px;
-        left: 30%;
-    }
-    .request-popup .modal-header{
-        padding: 0;
-    }
-    .request-popup .modal-header button.action-close{
-        color: white;
-        z-index: 100;
-    }
-    .request-popup .modal-content{
-        padding: 0;
-    }
-</style>

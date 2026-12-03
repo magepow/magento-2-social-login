@@ -1,0 +1,22 @@
+{
+    "magepow_social_login": {
+        "column": {
+            "social_customer_id": true,
+            "social_id": true,
+            "customer_id": true,
+            "is_send_password_email": true,
+            "type": true,
+            "social_created_at": true,
+            "status": true
+        },
+        "index": {
+            "MAGEPOW_SOCIAL_LOGIN_SOCIAL_ID_TYPE": true,
+            "MAGEPOW_SOCIAL_LOGIN_CUSTOMER_ID": true,
+            "PRIMARY": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "MAGEPOW_SOCIAL_LOGIN_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true
+        }
+    }
+}

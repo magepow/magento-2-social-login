@@ -1,195 +1,426 @@
 <?xml version="1.0"?>
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+<!--
+/**
+ * Copyright © Magepow. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
     <system>
         <tab id="magepow" translate="label" sortOrder="1">
             <label>Magepow</label>
         </tab>
-        <section id="sociallogin" translate="label" type="text" sortOrder="300" showInDefault="1" showInWebsite="1" showInStore="1">
+        <section id="sociallogin" translate="label" type="text" sortOrder="300"
+                 showInDefault="1" showInWebsite="1" showInStore="1">
             <class>separator-top</class>
             <label>Social Login</label>
             <tab>magepow</tab>
             <resource>Magepow_SocialLogin::configuration</resource>
-            <group id="general" translate="label" type="text" sortOrder="1" showInDefault="1" showInWebsite="1" showInStore="1">
+            <group id="general" translate="label" type="text" sortOrder="1"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>General</label>
-                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                <field id="enabled" translate="label" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Enable</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                 </field>
-                <field id="social_display" translate="label comment" type="multiselect" sortOrder="14" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Show Social Login Buttons on</label>
+                <field id="social_display" translate="label" type="multiselect" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show social login buttons on</label>
                     <source_model>Magepow\SocialLogin\Model\System\Config\Source\Position</source_model>
+                    <comment>Select the customer pages that display the social login buttons.</comment>
+                </field>
+                <field id="auto_create_customer" translate="label" type="select" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Create customer accounts automatically</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>When disabled, only customers who already have an account can sign in with a social network.</comment>
+                </field>
+                <field id="send_welcome_email" translate="label" type="select" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Send welcome email with password setup link</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Uses the welcome email template configured under Customers, Customer Configuration.</comment>
+                </field>
+                <field id="allow_synthetic_email" translate="label" type="select" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Allow accounts without an email address</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment><![CDATA[Some providers, such as Reddit, never share an email address. When enabled, a non routable placeholder address is generated. Customers created this way cannot receive email from the store.]]></comment>
                 </field>
             </group>
-            <group id="facebook" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+
+            <group id="facebook" translate="label" type="text" sortOrder="10"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Facebook</label>
-                <field id="is_enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <field id="is_enabled" translate="label" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Enable</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <comment><![CDATA[Create app <a href="https://developers.facebook.com/apps" target="_bank">here</a>]]></comment>
+                    <comment><![CDATA[Create an app in the <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener noreferrer nofollow">Facebook developer portal</a>.]]></comment>
                 </field>
-                <field id="app_id" translate="label" type="password" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Facebook App ID</label>
+                <field id="app_id" translate="label" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Application ID</label>
                     <validate>required-entry</validate>
                     <depends>
                         <field id="is_enabled">1</field>
                     </depends>
                 </field>
-                <field id="app_secret" translate="label" type="password" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Facebook App Secret</label>
+                <field id="app_secret" translate="label" type="obscure" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Application secret</label>
                     <validate>required-entry</validate>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
                     <depends>
                         <field id="is_enabled">1</field>
                     </depends>
                 </field>
-                <field id="redirect_url" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <frontend_model>Magepow\SocialLogin\Model\System\RedirectUrl</frontend_model>
-                    <label>Valid OAuth redirect URIs</label>
+                <field id="api_version" translate="label" type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Graph API version</label>
+                    <comment>Use the version listed in the Facebook developer portal, for example v27.0.</comment>
                     <depends>
                         <field id="is_enabled">1</field>
                     </depends>
                 </field>
-                <field id="sort_order" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Sort Order</label>
+                <field id="redirect_url" translate="label" type="text" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <frontend_model>Magepow\SocialLogin\Block\System\Config\Form\Field\RedirectUrl</frontend_model>
+                    <label>Valid OAuth redirect URI</label>
+                    <comment>Add this URL to the Facebook login settings of the app.</comment>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="60"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sort order</label>
+                    <validate>validate-digits</validate>
                     <depends>
                         <field id="is_enabled">1</field>
                     </depends>
                 </field>
             </group>
-            <group id="google" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+
+            <group id="google" translate="label" type="text" sortOrder="20"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Google</label>
-                <field id="is_enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <field id="is_enabled" translate="label" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Enable</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <comment><![CDATA[Create app <a href="https://code.google.com/apis/console/" target="_bank">here</a>]]></comment>
+                    <comment><![CDATA[Create an OAuth client in the <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer nofollow">Google Cloud console</a>.]]></comment>
                 </field>
-                <field id="app_id" translate="label" type="password" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                <field id="app_id" translate="label" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Client ID</label>
                     <validate>required-entry</validate>
                     <depends>
                         <field id="is_enabled">1</field>
                     </depends>
                 </field>
-                <field id="app_secret" translate="label" type="password" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Client Secret</label>
+                <field id="app_secret" translate="label" type="obscure" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Client secret</label>
                     <validate>required-entry</validate>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
                     <depends>
                         <field id="is_enabled">1</field>
                     </depends>
                 </field>
-                <field id="redirect_url" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <frontend_model>Magepow\SocialLogin\Model\System\RedirectUrl</frontend_model>
-                    <label>REDIRECT URIS</label>
+                <field id="redirect_url" translate="label" type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <frontend_model>Magepow\SocialLogin\Block\System\Config\Form\Field\RedirectUrl</frontend_model>
+                    <label>Authorized redirect URI</label>
+                    <comment>Add this URL to the authorized redirect URIs of the OAuth client.</comment>
                     <depends>
                         <field id="is_enabled">1</field>
                     </depends>
                 </field>
-                <field id="sort_order" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Sort Order</label>
+                <field id="sort_order" translate="label" type="text" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sort order</label>
+                    <validate>validate-digits</validate>
                     <depends>
                         <field id="is_enabled">1</field>
                     </depends>
                 </field>
             </group>
-            <group id="linkedin" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+
+            <group id="microsoft" translate="label" type="text" sortOrder="30"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Microsoft</label>
+                <field id="is_enabled" translate="label" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment><![CDATA[Register an application in the <a href="https://portal.azure.com/#blade/Microsoft_AAD_RegisteredApps/ApplicationsListBlade" target="_blank" rel="noopener noreferrer nofollow">Microsoft Entra admin center</a>.]]></comment>
+                </field>
+                <field id="app_id" translate="label" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Application ID</label>
+                    <validate>required-entry</validate>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="app_secret" translate="label" type="obscure" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Client secret</label>
+                    <validate>required-entry</validate>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="tenant" translate="label" type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Tenant</label>
+                    <comment>Use common, organizations, consumers, a tenant ID, or a verified domain name.</comment>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="redirect_url" translate="label" type="text" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <frontend_model>Magepow\SocialLogin\Block\System\Config\Form\Field\RedirectUrl</frontend_model>
+                    <label>Redirect URI</label>
+                    <comment>Add this URL to the redirect URIs of the application.</comment>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="60"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sort order</label>
+                    <validate>validate-digits</validate>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+
+            <group id="linkedin" translate="label" type="text" sortOrder="40"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>LinkedIn</label>
-                <field id="is_enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <field id="is_enabled" translate="label" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Enable</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <comment><![CDATA[Create app <a href="https://www.linkedin.com/secure/developer" target="_bank">here</a>]]></comment>
+                    <comment><![CDATA[Create an app in the <a href="https://www.linkedin.com/developers/apps" target="_blank" rel="noopener noreferrer nofollow">LinkedIn developer portal</a>.]]></comment>
                 </field>
-                <field id="app_id" translate="label" type="password" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>ID Client</label>
-                    <validate>required-entry</validate>
-                    <depends>
-                        <field id="is_enabled">1</field>
-                    </depends>
-                </field>
-                <field id="app_secret" translate="label" type="password" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Secret Client</label>
-                    <validate>required-entry</validate>
-                    <depends>
-                        <field id="is_enabled">1</field>
-                    </depends>
-                </field>
-                <field id="redirect_url" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <frontend_model>Magepow\SocialLogin\Model\System\RedirectUrl</frontend_model>
-                    <label>Redirect URL</label>
-                    <depends>
-                        <field id="is_enabled">1</field>
-                    </depends>
-                </field>
-                <field id="sort_order" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Sort Order</label>
-                    <depends>
-                        <field id="is_enabled">1</field>
-                    </depends>
-                </field>
-            </group>
-            <group id="twitter" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
-                <label>Twitter</label>
-                <field id="is_enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Enable</label>
-                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <comment><![CDATA[Create app <a href="https://dev.twitter.com/apps" target="_bank">here</a>]]></comment>
-                </field>
-                <field id="app_id" translate="label" type="password" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>API Key</label>
-                    <validate>required-entry</validate>
-                    <depends>
-                        <field id="is_enabled">1</field>
-                    </depends>
-                </field>
-                <field id="app_secret" translate="label" type="password" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>API Key Secret</label>
-                    <validate>required-entry</validate>
-                    <depends>
-                        <field id="is_enabled">1</field>
-                    </depends>
-                </field>
-                <field id="redirect_url" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <frontend_model>Magepow\SocialLogin\Model\System\RedirectUrl</frontend_model>
-                    <label>Callback URL</label>
-                    <depends>
-                        <field id="is_enabled">1</field>
-                    </depends>
-                </field>
-                <field id="sort_order" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Sort Order</label>
-                    <depends>
-                        <field id="is_enabled">1</field>
-                    </depends>
-                </field>
-            </group>
-            <group id="reddit" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
-                <label>Reddit</label>
-                <field id="is_enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Enable</label>
-                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <comment><![CDATA[Create app <a href="https://www.reddit.com/prefs/apps/" target="_bank">here</a>]]></comment>
-                </field>
-                <field id="app_id" translate="label" type="password" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                <field id="app_id" translate="label" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Client ID</label>
                     <validate>required-entry</validate>
                     <depends>
                         <field id="is_enabled">1</field>
                     </depends>
                 </field>
-                <field id="app_secret" translate="label" type="password" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Client Secret</label>
+                <field id="app_secret" translate="label" type="obscure" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Client secret</label>
+                    <validate>required-entry</validate>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="redirect_url" translate="label" type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <frontend_model>Magepow\SocialLogin\Block\System\Config\Form\Field\RedirectUrl</frontend_model>
+                    <label>Authorized redirect URL</label>
+                    <comment>Add this URL to the authorized redirect URLs of the app.</comment>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sort order</label>
+                    <validate>validate-digits</validate>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+
+            <group id="twitter" translate="label" type="text" sortOrder="50"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>X</label>
+                <field id="is_enabled" translate="label" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment><![CDATA[Create an OAuth 2.0 app in the <a href="https://developer.x.com/en/portal/dashboard" target="_blank" rel="noopener noreferrer nofollow">X developer portal</a>.]]></comment>
+                </field>
+                <field id="app_id" translate="label" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Client ID</label>
                     <validate>required-entry</validate>
                     <depends>
                         <field id="is_enabled">1</field>
                     </depends>
                 </field>
-                <field id="redirect_url" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <frontend_model>Magepow\SocialLogin\Model\System\RedirectUrl</frontend_model>
-                    <label>Redirect URI(s)</label>
+                <field id="app_secret" translate="label" type="obscure" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Client secret</label>
+                    <validate>required-entry</validate>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
                     <depends>
                         <field id="is_enabled">1</field>
                     </depends>
                 </field>
-                <field id="sort_order" translate="label" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Sort Order</label>
+                <field id="redirect_url" translate="label" type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <frontend_model>Magepow\SocialLogin\Block\System\Config\Form\Field\RedirectUrl</frontend_model>
+                    <label>Callback URL</label>
+                    <comment>Add this URL to the callback URLs of the app.</comment>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sort order</label>
+                    <validate>validate-digits</validate>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+
+            <group id="github" translate="label" type="text" sortOrder="60"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>GitHub</label>
+                <field id="is_enabled" translate="label" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment><![CDATA[Create an OAuth app in the <a href="https://github.com/settings/developers" target="_blank" rel="noopener noreferrer nofollow">GitHub developer settings</a>.]]></comment>
+                </field>
+                <field id="app_id" translate="label" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Client ID</label>
+                    <validate>required-entry</validate>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="app_secret" translate="label" type="obscure" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Client secret</label>
+                    <validate>required-entry</validate>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="redirect_url" translate="label" type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <frontend_model>Magepow\SocialLogin\Block\System\Config\Form\Field\RedirectUrl</frontend_model>
+                    <label>Authorization callback URL</label>
+                    <comment>Add this URL to the authorization callback URL of the OAuth app.</comment>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sort order</label>
+                    <validate>validate-digits</validate>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+
+            <group id="discord" translate="label" type="text" sortOrder="70"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Discord</label>
+                <field id="is_enabled" translate="label" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment><![CDATA[Create an application in the <a href="https://discord.com/developers/applications" target="_blank" rel="noopener noreferrer nofollow">Discord developer portal</a>.]]></comment>
+                </field>
+                <field id="app_id" translate="label" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Client ID</label>
+                    <validate>required-entry</validate>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="app_secret" translate="label" type="obscure" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Client secret</label>
+                    <validate>required-entry</validate>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="redirect_url" translate="label" type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <frontend_model>Magepow\SocialLogin\Block\System\Config\Form\Field\RedirectUrl</frontend_model>
+                    <label>Redirect URI</label>
+                    <comment>Add this URL to the OAuth2 redirect URIs of the application.</comment>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sort order</label>
+                    <validate>validate-digits</validate>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+
+            <group id="reddit" translate="label" type="text" sortOrder="80"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Reddit</label>
+                <field id="is_enabled" translate="label" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment><![CDATA[Create an app in the <a href="https://www.reddit.com/prefs/apps" target="_blank" rel="noopener noreferrer nofollow">Reddit app preferences</a>. Reddit does not share email addresses, so account creation requires placeholder email addresses to be allowed.]]></comment>
+                </field>
+                <field id="app_id" translate="label" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Client ID</label>
+                    <validate>required-entry</validate>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="app_secret" translate="label" type="obscure" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Client secret</label>
+                    <validate>required-entry</validate>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="redirect_url" translate="label" type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <frontend_model>Magepow\SocialLogin\Block\System\Config\Form\Field\RedirectUrl</frontend_model>
+                    <label>Redirect URI</label>
+                    <comment>Add this URL to the redirect URI of the app.</comment>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sort order</label>
+                    <validate>validate-digits</validate>
                     <depends>
                         <field id="is_enabled">1</field>
                     </depends>
