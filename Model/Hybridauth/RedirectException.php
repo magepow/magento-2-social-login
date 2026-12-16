@@ -15,17 +15,11 @@ use RuntimeException;
 class RedirectException extends RuntimeException
 {
     /**
-     * @var string
-     */
-    private $redirectUrl;
-
-    /**
      * @param string $redirectUrl
      */
-    public function __construct(string $redirectUrl)
-    {
-        $this->redirectUrl = $redirectUrl;
-
+    public function __construct(
+        private readonly string $redirectUrl
+    ) {
         parent::__construct('The customer must be redirected to the provider.');
     }
 

@@ -1,0 +1,14 @@
+includes:
+    - ../../../../vendor/bitexpert/phpstan-magento/extension.neon
+
+parameters:
+    level: 6
+    paths:
+        - .
+    magento:
+        magentoRoot: %currentWorkingDirectory%
+        checkCollectionViaFactory: true
+        checkServiceContracts: true
+        checkResourceModelsUsedDirectly: true
+    bootstrapFiles:
+        - ../../../../dev/tests/static/framework/Magento/PhpStan/autoload.php

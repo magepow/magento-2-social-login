@@ -4,6 +4,6 @@
  */
 var config = {
     paths: {
-        socialProvider: 'Magepow_SocialLogin/js/provider'
+        magepowSocialProvider: 'Magepow_SocialLogin/js/provider'
     }
 };

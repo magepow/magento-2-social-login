@@ -12,7 +12,9 @@ use Hybridauth\Exception\Exception as HybridauthException;
 use Hybridauth\Logger\Logger;
 use Hybridauth\User\Profile;
 use Magento\Framework\Exception\LocalizedException;
-use Magepow\SocialLogin\Model\Config;
+use Magepow\SocialLogin\Api\ConfigurationInterface;
+use Magepow\SocialLogin\Api\ProviderRegistryInterface;
+use Magepow\SocialLogin\Api\SocialAuthenticatorInterface;
 use Magepow\SocialLogin\Model\Hybridauth\Factory;
 use Magepow\SocialLogin\Model\Hybridauth\RedirectException;
 use Magepow\SocialLogin\Model\Hybridauth\SessionStorage;
@@ -21,52 +23,22 @@ use Psr\Log\LoggerInterface;
 /**
  * Authenticates a customer against a Hybridauth provider.
  */
-class Authenticator
+class Authenticator implements SocialAuthenticatorInterface
 {
     /**
-     * @var Config
-     */
-    private $config;
-
-    /**
-     * @var Registry
-     */
-    private $registry;
-
-    /**
-     * @var Factory
-     */
-    private $factory;
-
-    /**
-     * @var SessionStorage
-     */
-    private $storage;
-
-    /**
-     * @var LoggerInterface
-     */
-    private $logger;
-
-    /**
-     * @param Config $config
-     * @param Registry $registry
+     * @param ConfigurationInterface $config
+     * @param ProviderRegistryInterface $registry
      * @param Factory $factory
      * @param SessionStorage $storage
      * @param LoggerInterface $logger
      */
     public function __construct(
-        Config $config,
-        Registry $registry,
-        Factory $factory,
-        SessionStorage $storage,
-        LoggerInterface $logger
+        private readonly ConfigurationInterface $config,
+        private readonly ProviderRegistryInterface $registry,
+        private readonly Factory $factory,
+        private readonly SessionStorage $storage,
+        private readonly LoggerInterface $logger
     ) {
-        $this->config = $config;
-        $this->registry = $registry;
-        $this->factory = $factory;
-        $this->storage = $storage;
-        $this->logger = $logger;
     }
 
     /**
@@ -128,8 +100,8 @@ class Authenticator
     /**
      * Build the Hybridauth configuration for a provider.
      *
-     * @param array<string, mixed> $provider
-     * @return array<string, mixed>
+     * @param array<string,mixed> $provider
+     * @return array<string,mixed>
      */
     private function buildConfig(array $provider): array
     {

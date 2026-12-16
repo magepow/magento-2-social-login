@@ -15,6 +15,8 @@ use Magento\Customer\Model\Session;
  *
  * Using the Magento session instead of the native PHP session avoids
  * session_start() conflicts with the Magento bootstrap.
+ *
+ * @SuppressWarnings("PHPMD.CookieAndSessionMisuse")
  */
 class SessionStorage implements StorageInterface
 {
@@ -24,16 +26,11 @@ class SessionStorage implements StorageInterface
     private const SESSION_KEY = 'magepow_social_login_hybridauth';
 
     /**
-     * @var Session
-     */
-    private $customerSession;
-
-    /**
      * @param Session $customerSession
      */
-    public function __construct(Session $customerSession)
-    {
-        $this->customerSession = $customerSession;
+    public function __construct(
+        private readonly Session $customerSession
+    ) {
     }
 
     /**
@@ -89,7 +86,7 @@ class SessionStorage implements StorageInterface
         $data = $this->getStorage();
 
         foreach (array_keys($data) as $storedKey) {
-            if (strpos((string)$storedKey, $key) !== false) {
+            if (str_contains((string)$storedKey, (string)$key)) {
                 unset($data[$storedKey]);
             }
         }

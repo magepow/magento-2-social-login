@@ -11,12 +11,12 @@ use Hybridauth\Adapter\AdapterInterface;
 use Hybridauth\Hybridauth;
 use Hybridauth\User\Profile;
 use Magento\Framework\Exception\LocalizedException;
-use Magepow\SocialLogin\Model\Config;
+use Magepow\SocialLogin\Api\ConfigurationInterface;
 use Magepow\SocialLogin\Model\Hybridauth\Factory;
 use Magepow\SocialLogin\Model\Hybridauth\RedirectException;
 use Magepow\SocialLogin\Model\Hybridauth\SessionStorage;
 use Magepow\SocialLogin\Model\Provider\Authenticator;
-use Magepow\SocialLogin\Model\Provider\Registry;
+use Magepow\SocialLogin\Api\ProviderRegistryInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -26,12 +26,12 @@ use Psr\Log\LoggerInterface;
 class AuthenticatorTest extends TestCase
 {
     /**
-     * @var Config|\PHPUnit\Framework\MockObject\MockObject
+     * @var ConfigurationInterface|\PHPUnit\Framework\MockObject\MockObject
      */
     private $config;
 
     /**
-     * @var Registry|\PHPUnit\Framework\MockObject\MockObject
+     * @var ProviderRegistryInterface|\PHPUnit\Framework\MockObject\MockObject
      */
     private $registry;
 
@@ -60,8 +60,8 @@ class AuthenticatorTest extends TestCase
      */
     protected function setUp(): void
     {
-        $this->config = $this->createMock(Config::class);
-        $this->registry = $this->createMock(Registry::class);
+        $this->config = $this->createMock(ConfigurationInterface::class);
+        $this->registry = $this->createMock(ProviderRegistryInterface::class);
         $this->factory = $this->createMock(Factory::class);
         $this->storage = $this->createMock(SessionStorage::class);
         $this->logger = $this->createMock(LoggerInterface::class);
@@ -144,6 +144,7 @@ class AuthenticatorTest extends TestCase
     public function testAuthenticateReturnsProviderProfile(): void
     {
         $profile = new Profile();
+        /** @phpstan-ignore assign.propertyType */
         $profile->identifier = '12345';
 
         $adapter = $this->createMock(AdapterInterface::class);

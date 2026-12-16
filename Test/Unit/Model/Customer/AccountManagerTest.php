@@ -20,30 +20,32 @@ use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Framework\Math\Random;
 use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreManagerInterface;
-use Magepow\SocialLogin\Model\Config;
+use Magepow\SocialLogin\Api\ConfigurationInterface;
 use Magepow\SocialLogin\Model\Customer\AccountManager;
-use Magepow\SocialLogin\Model\Provider\Registry;
-use Magepow\SocialLogin\Model\ResourceModel\Social as SocialResource;
+use Magepow\SocialLogin\Api\ProviderRegistryInterface;
+use Magepow\SocialLogin\Api\SocialIdentityRepositoryInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for the social profile to customer resolver.
+ *
+ * @SuppressWarnings("PHPMD.CouplingBetweenObjects")
  */
 class AccountManagerTest extends TestCase
 {
     /**
-     * @var Config|\PHPUnit\Framework\MockObject\MockObject
+     * @var ConfigurationInterface|\PHPUnit\Framework\MockObject\MockObject
      */
     private $config;
 
     /**
-     * @var Registry|\PHPUnit\Framework\MockObject\MockObject
+     * @var ProviderRegistryInterface|\PHPUnit\Framework\MockObject\MockObject
      */
     private $registry;
 
     /**
-     * @var SocialResource|\PHPUnit\Framework\MockObject\MockObject
+     * @var SocialIdentityRepositoryInterface|\PHPUnit\Framework\MockObject\MockObject
      */
     private $socialResource;
 
@@ -97,9 +99,9 @@ class AccountManagerTest extends TestCase
      */
     protected function setUp(): void
     {
-        $this->config = $this->createMock(Config::class);
-        $this->registry = $this->createMock(Registry::class);
-        $this->socialResource = $this->createMock(SocialResource::class);
+        $this->config = $this->createMock(ConfigurationInterface::class);
+        $this->registry = $this->createMock(ProviderRegistryInterface::class);
+        $this->socialResource = $this->createMock(SocialIdentityRepositoryInterface::class);
         $this->customerRepository = $this->createMock(CustomerRepositoryInterface::class);
         $this->customerDataFactory = $this->createMock(CustomerInterfaceFactory::class);
         $this->storeManager = $this->createMock(StoreManagerInterface::class);
@@ -152,6 +154,7 @@ class AccountManagerTest extends TestCase
     public function testResolveRejectsMissingIdentifier(): void
     {
         $profile = new Profile();
+        /** @phpstan-ignore assign.propertyType */
         $profile->identifier = '';
 
         $this->expectException(LocalizedException::class);
@@ -167,6 +170,7 @@ class AccountManagerTest extends TestCase
     public function testResolveRefusesToLinkUnverifiedEmail(): void
     {
         $profile = new Profile();
+        /** @phpstan-ignore assign.propertyType */
         $profile->identifier = 'provider-id';
         $profile->email = 'customer@example.com';
         $profile->emailVerified = null;
@@ -191,6 +195,7 @@ class AccountManagerTest extends TestCase
     public function testResolveLinksCustomerWithVerifiedEmail(): void
     {
         $profile = new Profile();
+        /** @phpstan-ignore assign.propertyType */
         $profile->identifier = 'provider-id';
         $profile->email = 'customer@example.com';
         $profile->emailVerified = 'customer@example.com';
@@ -215,6 +220,7 @@ class AccountManagerTest extends TestCase
     public function testResolveReturnsLinkedCustomer(): void
     {
         $profile = new Profile();
+        /** @phpstan-ignore assign.propertyType */
         $profile->identifier = 'provider-id';
 
         $customer = $this->createMock(CustomerInterface::class);
@@ -235,6 +241,7 @@ class AccountManagerTest extends TestCase
     public function testResolveRefusesToCreateWhenDisabled(): void
     {
         $profile = new Profile();
+        /** @phpstan-ignore assign.propertyType */
         $profile->identifier = 'provider-id';
         $profile->email = 'new@example.com';
         $profile->emailVerified = 'new@example.com';
@@ -257,6 +264,7 @@ class AccountManagerTest extends TestCase
     public function testResolveCreatesAndLinksCustomer(): void
     {
         $profile = new Profile();
+        /** @phpstan-ignore assign.propertyType */
         $profile->identifier = 'provider-id';
         $profile->email = 'new@example.com';
         $profile->emailVerified = 'new@example.com';
@@ -296,6 +304,7 @@ class AccountManagerTest extends TestCase
     public function testResolveRejectsMissingEmailWhenPlaceholderIsDisabled(): void
     {
         $profile = new Profile();
+        /** @phpstan-ignore assign.propertyType */
         $profile->identifier = 'provider-id';
         $profile->email = '';
 
@@ -315,6 +324,7 @@ class AccountManagerTest extends TestCase
     public function testResolveSendsWelcomeEmailWhenEnabled(): void
     {
         $profile = new Profile();
+        /** @phpstan-ignore assign.propertyType */
         $profile->identifier = 'provider-id';
         $profile->email = 'new@example.com';
         $profile->emailVerified = 'new@example.com';

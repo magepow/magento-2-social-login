@@ -8,7 +8,7 @@
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
     <default>
-        <sociallogin>
+        <magepow_sociallogin>
             <general>
                 <enabled>1</enabled>
                 <social_display>1,2</social_display>
@@ -50,6 +50,6 @@
                 <is_enabled>0</is_enabled>
                 <sort_order>80</sort_order>
             </reddit>
-        </sociallogin>
+        </magepow_sociallogin>
     </default>
 </config>

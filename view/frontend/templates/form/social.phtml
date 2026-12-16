@@ -18,26 +18,23 @@ if (!$viewModel instanceof \Magepow\SocialLogin\ViewModel\SocialButtons) {
 $buttons = $viewModel->getButtons();
 ?>
 <?php if ($viewModel->canShow() && $buttons): ?>
-    <div class="block social-login-authentication-channel account-social-login">
-        <div class="block-content">
+    <div class="block magepow-social-login">
+        <div class="block-content magepow-social-login__content">
             <?php foreach ($buttons as $button): ?>
                 <?php
-                $mageInit = json_encode(
-                    [
-                        'socialProvider' => [
-                            'url' => $button['url'],
-                            'label' => $button['code'],
-                        ],
-                    ],
-                    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
+                $mageInit = $viewModel->getButtonMageInit(
+                    (string)$button['code'],
+                    (string)$button['url']
                 );
                 $label = __('Sign in with %1', $button['label']);
                 ?>
-                <div class="actions-toolbar social-btn social-btn-actions-toolbar <?= $escaper->escapeHtmlAttr($button['code']) ?>-login">
-                    <a class="btn btn-block btn-social btn-<?= $escaper->escapeHtmlAttr($button['css_class']) ?>"
+                <div class="actions-toolbar magepow-social-login__action
+                            magepow-social-login__action--<?= $escaper->escapeHtmlAttr($button['code']) ?>">
+                    <a class="btn magepow-social-login__button
+                             magepow-social-login__button--<?= $escaper->escapeHtmlAttr($button['css_class']) ?>"
                        href="<?= $escaper->escapeUrl($button['url']) ?>"
                        aria-label="<?= $escaper->escapeHtmlAttr($label) ?>"
-                       data-mage-init="<?= $escaper->escapeHtmlAttr((string)$mageInit) ?>">
+                       data-mage-init="<?= $escaper->escapeHtmlAttr($mageInit) ?>">
                         <?= $escaper->escapeHtml($label) ?>
                     </a>
                 </div>

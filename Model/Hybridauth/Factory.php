@@ -27,7 +27,7 @@ class Factory
      * Hybridauth redirect handler is a process-wide static callback. Setting
      * it again is idempotent and keeps the factory free of static state.
      *
-     * @param array<string, mixed> $config
+     * @param array<string,mixed> $config
      * @param StorageInterface $storage
      * @return Hybridauth
      */

@@ -38,12 +38,13 @@ class EncryptProviderSecretsTest extends TestCase
         $connection->method('select')->willReturn($select);
         $select->method('from')->willReturnSelf();
         $select->method('where')->willReturnSelf();
-        $connection->method('fetchAll')->with($select)->willReturn(
+        $connection->method('fetchAll')->with($select)->willReturnOnConsecutiveCalls(
             [
                 ['config_id' => 1, 'value' => 'plain-secret'],
                 ['config_id' => 2, 'value' => '0:3:ZW5jcnlwdGVkLXNlY3JldA=='],
                 ['config_id' => 3, 'value' => '1:2:0a1b2c3d'],
-            ]
+            ],
+            []
         );
 
         $encryptor->expects($this->once())

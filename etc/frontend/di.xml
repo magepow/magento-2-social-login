@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Magepow. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Magepow\SocialLogin\Api\ProviderRegistryInterface"
+                type="Magepow\SocialLogin\Model\Provider\Registry"/>
+    <preference for="Magepow\SocialLogin\Api\SocialAuthenticatorInterface"
+                type="Magepow\SocialLogin\Model\Provider\Authenticator"/>
+    <preference for="Magepow\SocialLogin\Api\AccountResolverInterface"
+                type="Magepow\SocialLogin\Model\Customer\AccountManager"/>
+</config>

@@ -11,12 +11,15 @@ define(
         'use strict';
 
         /**
-         * Refresh the customer section and continue in the opener window.
+         * Refresh the customer section when the popup reports a login.
          *
-         * @param {String} url
-         * @param {Window} popup
+         * The callback page dispatches a CustomEvent on the opener window so
+         * that the module does not need to expose a global function.
          */
-        window.socialCallback = function (url, popup) {
+        window.addEventListener('magepow:social-login:success', function (event) {
+            var detail = event.detail || {},
+                url = typeof detail.url === 'string' ? detail.url : '';
+
             customerData.invalidate(['customer']);
             customerData.reload(['customer'], true);
 
@@ -25,11 +28,7 @@ define(
             } else {
                 window.location.reload();
             }
-
-            if (popup && typeof popup.close === 'function' && !popup.closed) {
-                popup.close();
-            }
-        };
+        });
 
         return function (config, element) {
             var width = 600,
@@ -42,7 +41,9 @@ define(
                 var screenLeft = typeof window.screenX !== 'undefined' ? window.screenX : window.screenLeft,
                     screenTop = typeof window.screenY !== 'undefined' ? window.screenY : window.screenTop,
                     outerWidth = typeof window.outerWidth !== 'undefined' ? window.outerWidth : document.body.clientWidth,
-                    outerHeight = typeof window.outerHeight !== 'undefined' ? window.outerHeight : document.body.clientHeight,
+                    outerHeight = typeof window.outerHeight !== 'undefined'
+                        ? window.outerHeight
+                        : document.body.clientHeight,
                     left = Math.max(0, Math.round(screenLeft + (outerWidth - width) / 2)),
                     top = Math.max(0, Math.round(screenTop + (outerHeight - height) / 2)),
                     features = 'width=' + width

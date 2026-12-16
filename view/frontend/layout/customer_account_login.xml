@@ -10,9 +10,9 @@
     <body>
         <referenceContainer name="content">
             <block class="Magento\Framework\View\Element\Template"
-                   name="social-login-authentication"
+                   name="magepow_sociallogin_login"
                    before="customer.login.container"
-                   ifconfig="sociallogin/general/enabled"
+                   ifconfig="magepow_sociallogin/general/enabled"
                    template="Magepow_SocialLogin::form/social.phtml">
                 <arguments>
                     <argument name="view_model" xsi:type="object">Magepow\SocialLogin\ViewModel\SocialButtons</argument>

@@ -59,6 +59,12 @@ composer require hybridauth/hybridauth:^3.13
 
 Open **Stores > Configuration > Magepow > Social Login** in the Magento admin.
 
+Configuration values are stored under the `magepow_sociallogin/` path prefix.
+Upgrading from a release that used the unprefixed `sociallogin/` path runs the
+`Setup/Patch/Data/MigrateConfigPaths` data patch, which moves existing values to
+the prefixed paths. The provider secret encryption patch handles both prefixes
+so existing secrets remain encrypted during the upgrade.
+
 The **General** group controls module wide behavior:
 
 | Setting | Description |
@@ -116,20 +122,31 @@ compatibility with existing installations.
   generic message.
 - The callback URL is generated from the store base URL, so the module works in
   the storefront and in the admin configuration scope.
+- The popup callback communicates with the opener through the namespaced
+  `magepow:social-login:success` browser event instead of a global function.
+- The `Setup/Patch/Data/MigrateConfigPaths` patch is revertable, and
+  `Setup/Uninstall` removes the module configuration values and database table.
 
 ## Architecture
 
 | Path | Responsibility |
 | --- | --- |
-| `Model/Config.php` | Typed access to the module configuration. |
-| `Model/Provider/Registry.php` | Supported providers, adapter classes and scopes. |
+| `Api/*Interface.php` | Service contracts for configuration, providers, authentication, account resolution and identity storage. |
+| `Model/Config.php` | Typed access to the module configuration, bound to `ConfigurationInterface`. |
+| `Model/Provider/Registry.php` | Supported providers, adapter classes and scopes, bound to `ProviderRegistryInterface`. |
 | `Model/Provider/Authenticator.php` | Builds the Hybridauth configuration and authenticates the customer. |
 | `Model/Hybridauth/Factory.php` | Creates Hybridauth instances and installs the redirect handler. |
 | `Model/Hybridauth/SessionStorage.php` | Hybridauth storage backed by the Magento customer session. |
 | `Model/Customer/AccountManager.php` | Resolves a provider profile to a Magento customer. |
+| `Model/Customer/LoginService.php` | Logs the resolved customer in and refreshes the private content cache. |
+| `Model/Social/LoginRedirectResolver.php` | Resolves and validates the post login redirect URL. |
+| `Model/Social/LoginResponseRenderer.php` | Builds the popup success and error responses. |
 | `Model/ResourceModel/Social.php` | Stores and looks up provider identities. |
-| `Controller/Social/Login.php` | Handles the authorization start and callback requests. |
-| `ViewModel/SocialButtons.php` | Provides the storefront buttons. |
+| `Controller/Social/Login.php` | Thin HTTP GET controller coordinating the authentication flow. |
+| `ViewModel/SocialButtons.php` | Provides the storefront buttons and serialized `data-mage-init` configuration. |
+| `Block/System/Config/Form/Field/RedirectUrl.php` | Renders the read only provider callback URL in the admin. |
+| `Setup/Patch/Data/` | Encrypts legacy secrets and migrates configuration paths. |
+| `Setup/Uninstall.php` | Removes module configuration values and the module table on uninstall. |
 
 ## Database
 
@@ -151,14 +168,19 @@ Run the static checks:
 ```bash
 vendor/bin/phpcs --standard=Magento2 app/code/Magepow/SocialLogin
 vendor/bin/phpmd app/code/Magepow/SocialLogin text dev/tests/static/testsuite/Magento/Test/Php/_files/phpmd/ruleset.xml
+vendor/bin/phpstan analyse -c app/code/Magepow/SocialLogin/phpstan.neon --no-progress
 ```
+
+The PHPStan configuration uses the `bitexpert/phpstan-magento` extension, which
+must be installed as a development dependency of the Magento project.
 
 The unit tests cover the provider registry, the configuration reader, the
 Hybridauth session storage, the provider authenticator, the customer account
-resolver, the social login button view model, the secret encryption patch and
-the login controller error paths. They do not contact a social network. The
-tests require the `hybridauth/hybridauth` package to be installed in the
-Magento project.
+resolver, the login service, the redirect resolver, the popup response
+renderer, the social login button view model, the secret encryption patch, the
+configuration path migration patch and the login controller error paths. They
+do not contact a social network. The tests require the `hybridauth/hybridauth`
+package to be installed in the Magento project.
 
 ## Limitations
 
@@ -168,6 +190,10 @@ Magento project.
   provider.
 - Accounts created with a placeholder email address cannot receive store
   emails until the customer adds a real address.
+- The target Magento 2.4.9 installation used for development does not include
+  the `Magento_Privacy` module. Social identity records are removed with the
+  customer through the `ON DELETE CASCADE` foreign key on
+  `magepow_social_login.customer_id`.
 
 ## Support
 

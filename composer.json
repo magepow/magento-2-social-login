@@ -15,6 +15,7 @@
     ],
     "require": {
         "php": ">=8.3",
+        "ext-mbstring": "*",
         "hybridauth/hybridauth": "^3.13",
         "magento/framework": "^103.0",
         "magento/module-backend": "^102.0",

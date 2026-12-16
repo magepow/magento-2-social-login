@@ -8,10 +8,11 @@ declare(strict_types=1);
 namespace Magepow\SocialLogin\ViewModel;
 
 use Magento\Framework\App\RequestInterface;
+use Magento\Framework\Serialize\SerializerInterface;
 use Magento\Framework\UrlInterface;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
-use Magepow\SocialLogin\Model\Config;
-use Magepow\SocialLogin\Model\Provider\Registry;
+use Magepow\SocialLogin\Api\ConfigurationInterface;
+use Magepow\SocialLogin\Api\ProviderRegistryInterface;
 use Magepow\SocialLogin\Model\System\Config\Source\Position;
 
 /**
@@ -20,41 +21,19 @@ use Magepow\SocialLogin\Model\System\Config\Source\Position;
 class SocialButtons implements ArgumentInterface
 {
     /**
-     * @var Config
-     */
-    private $config;
-
-    /**
-     * @var Registry
-     */
-    private $registry;
-
-    /**
-     * @var UrlInterface
-     */
-    private $urlBuilder;
-
-    /**
-     * @var RequestInterface
-     */
-    private $request;
-
-    /**
-     * @param Config $config
-     * @param Registry $registry
+     * @param ConfigurationInterface $config
+     * @param ProviderRegistryInterface $registry
      * @param UrlInterface $urlBuilder
      * @param RequestInterface $request
+     * @param SerializerInterface $jsonSerializer
      */
     public function __construct(
-        Config $config,
-        Registry $registry,
-        UrlInterface $urlBuilder,
-        RequestInterface $request
+        private readonly ConfigurationInterface $config,
+        private readonly ProviderRegistryInterface $registry,
+        private readonly UrlInterface $urlBuilder,
+        private readonly RequestInterface $request,
+        private readonly SerializerInterface $jsonSerializer
     ) {
-        $this->config = $config;
-        $this->registry = $registry;
-        $this->urlBuilder = $urlBuilder;
-        $this->request = $request;
     }
 
     /**
@@ -122,6 +101,25 @@ class SocialButtons implements ArgumentInterface
                 'type' => $code,
                 '_nosid' => true,
                 '_secure' => $this->config->isSecure(),
+            ]
+        );
+    }
+
+    /**
+     * Build the data-mage-init configuration of a provider button.
+     *
+     * @param string $code
+     * @param string $url
+     * @return string
+     */
+    public function getButtonMageInit(string $code, string $url): string
+    {
+        return $this->jsonSerializer->serialize(
+            [
+                'magepowSocialProvider' => [
+                    'url' => $url,
+                    'label' => $code,
+                ],
             ]
         );
     }

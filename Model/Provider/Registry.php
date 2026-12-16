@@ -16,11 +16,12 @@ use Hybridauth\Provider\MicrosoftGraph;
 use Hybridauth\Provider\Reddit;
 use Hybridauth\Provider\X;
 use Magento\Framework\Exception\LocalizedException;
+use Magepow\SocialLogin\Api\ProviderRegistryInterface;
 
 /**
  * Registry of the supported Hybridauth providers.
  */
-class Registry
+class Registry implements ProviderRegistryInterface
 {
     /**
      * Facebook provider code.

@@ -65,7 +65,7 @@ class ConfigTest extends TestCase
     {
         $this->scopeConfig->expects($this->once())
             ->method('isSetFlag')
-            ->with('sociallogin/general/enabled', ScopeInterface::SCOPE_STORE, null)
+            ->with('magepow_sociallogin/general/enabled', ScopeInterface::SCOPE_STORE, null)
             ->willReturn(true);
 
         $this->assertTrue($this->config->isEnabled());
@@ -81,7 +81,7 @@ class ConfigTest extends TestCase
         $this->scopeConfig->method('getValue')
             ->willReturnCallback(
                 static function (string $path) {
-                    return $path === 'sociallogin/google/app_id' ? ' client-id ' : ' secret ';
+                    return $path === 'magepow_sociallogin/google/app_id' ? ' client-id ' : ' secret ';
                 }
             );
 

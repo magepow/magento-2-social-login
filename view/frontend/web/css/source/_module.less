@@ -3,24 +3,24 @@
  * See LICENSE for license details.
  */
 
-@social-login-gap: 8px;
-@social-login-radius: 4px;
+@magepow-social-login-gap: 8px;
+@magepow-social-login-radius: 4px;
 
-.account-social-login {
+.magepow-social-login {
     margin: 0 0 24px;
 
-    .block-content {
+    .magepow-social-login__content {
         display: flex;
         flex-direction: column;
-        gap: @social-login-gap;
+        gap: @magepow-social-login-gap;
     }
 
-    .social-btn-actions-toolbar {
+    .magepow-social-login__action {
         width: 100%;
         margin: 0;
     }
 
-    .btn-social {
+    .magepow-social-login__button {
         display: flex;
         align-items: center;
         width: 100%;
@@ -28,7 +28,7 @@
         margin: 0;
         padding: 8px 16px 8px 48px;
         border: 1px solid transparent;
-        border-radius: @social-login-radius;
+        border-radius: @magepow-social-login-radius;
         background-color: #1877f2;
         background-image: url('@{baseDir}Magepow_SocialLogin/images/facebook.svg');
         background-repeat: no-repeat;
@@ -57,12 +57,12 @@
         }
     }
 
-    .btn-facebook {
+    .magepow-social-login__button--facebook {
         background-color: #1877f2;
         background-image: url('@{baseDir}Magepow_SocialLogin/images/facebook.svg');
     }
 
-    .btn-google {
+    .magepow-social-login__button--google {
         border-color: #dadce0;
         background-color: #ffffff;
         background-image: url('@{baseDir}Magepow_SocialLogin/images/google.svg');
@@ -76,7 +76,7 @@
         }
     }
 
-    .btn-microsoft {
+    .magepow-social-login__button--microsoft {
         border-color: #8c8c8c;
         background-color: #ffffff;
         background-image: url('@{baseDir}Magepow_SocialLogin/images/microsoft.svg');
@@ -90,40 +90,40 @@
         }
     }
 
-    .btn-linkedin {
+    .magepow-social-login__button--linkedin {
         background-color: #0a66c2;
         background-image: url('@{baseDir}Magepow_SocialLogin/images/linkedin.svg');
     }
 
-    .btn-twitter {
+    .magepow-social-login__button--twitter {
         background-color: #000000;
         background-image: url('@{baseDir}Magepow_SocialLogin/images/x.svg');
     }
 
-    .btn-github {
+    .magepow-social-login__button--github {
         background-color: #24292f;
         background-image: url('@{baseDir}Magepow_SocialLogin/images/github.svg');
     }
 
-    .btn-discord {
+    .magepow-social-login__button--discord {
         background-color: #5865f2;
         background-image: url('@{baseDir}Magepow_SocialLogin/images/discord.svg');
     }
 
-    .btn-reddit {
+    .magepow-social-login__button--reddit {
         background-color: #ff4500;
         background-image: url('@{baseDir}Magepow_SocialLogin/images/reddit.svg');
     }
 }
 
-[dir='rtl'] .account-social-login .btn-social {
+[dir='rtl'] .magepow-social-login .magepow-social-login__button {
     padding: 8px 48px 8px 16px;
     background-position: right 14px center;
     text-align: right;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .account-social-login .btn-social {
+    .magepow-social-login .magepow-social-login__button {
         transition: none;
     }
 }

@@ -19,15 +19,19 @@ use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Framework\Math\Random;
 use Magento\Store\Model\StoreManagerInterface;
-use Magepow\SocialLogin\Model\Config;
-use Magepow\SocialLogin\Model\Provider\Registry;
-use Magepow\SocialLogin\Model\ResourceModel\Social as SocialResource;
+use Magepow\SocialLogin\Api\AccountResolverInterface;
+use Magepow\SocialLogin\Api\ConfigurationInterface;
+use Magepow\SocialLogin\Api\ProviderRegistryInterface;
+use Magepow\SocialLogin\Api\SocialIdentityRepositoryInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Resolves a social provider profile to a Magento customer.
+ *
+ * @SuppressWarnings("PHPMD.CouplingBetweenObjects")
+ * @SuppressWarnings("PHPMD.ExcessiveParameterList")
  */
-class AccountManager
+class AccountManager implements AccountResolverInterface
 {
     /**
      * Domain used for generated placeholder email addresses.
@@ -37,64 +41,9 @@ class AccountManager
     private const SYNTHETIC_EMAIL_DOMAIN = 'example.com';
 
     /**
-     * @var Config
-     */
-    private $config;
-
-    /**
-     * @var Registry
-     */
-    private $registry;
-
-    /**
-     * @var SocialResource
-     */
-    private $socialResource;
-
-    /**
-     * @var CustomerRepositoryInterface
-     */
-    private $customerRepository;
-
-    /**
-     * @var CustomerInterfaceFactory
-     */
-    private $customerDataFactory;
-
-    /**
-     * @var StoreManagerInterface
-     */
-    private $storeManager;
-
-    /**
-     * @var Random
-     */
-    private $random;
-
-    /**
-     * @var GroupManagementInterface
-     */
-    private $groupManagement;
-
-    /**
-     * @var AccountManagement
-     */
-    private $accountManagement;
-
-    /**
-     * @var EmailNotificationInterface
-     */
-    private $emailNotification;
-
-    /**
-     * @var LoggerInterface
-     */
-    private $logger;
-
-    /**
-     * @param Config $config
-     * @param Registry $registry
-     * @param SocialResource $socialResource
+     * @param ConfigurationInterface $config
+     * @param ProviderRegistryInterface $registry
+     * @param SocialIdentityRepositoryInterface $socialIdentityRepository
      * @param CustomerRepositoryInterface $customerRepository
      * @param CustomerInterfaceFactory $customerDataFactory
      * @param StoreManagerInterface $storeManager
@@ -105,29 +54,18 @@ class AccountManager
      * @param LoggerInterface $logger
      */
     public function __construct(
-        Config $config,
-        Registry $registry,
-        SocialResource $socialResource,
-        CustomerRepositoryInterface $customerRepository,
-        CustomerInterfaceFactory $customerDataFactory,
-        StoreManagerInterface $storeManager,
-        Random $random,
-        GroupManagementInterface $groupManagement,
-        AccountManagement $accountManagement,
-        EmailNotificationInterface $emailNotification,
-        LoggerInterface $logger
+        private readonly ConfigurationInterface $config,
+        private readonly ProviderRegistryInterface $registry,
+        private readonly SocialIdentityRepositoryInterface $socialIdentityRepository,
+        private readonly CustomerRepositoryInterface $customerRepository,
+        private readonly CustomerInterfaceFactory $customerDataFactory,
+        private readonly StoreManagerInterface $storeManager,
+        private readonly Random $random,
+        private readonly GroupManagementInterface $groupManagement,
+        private readonly AccountManagement $accountManagement,
+        private readonly EmailNotificationInterface $emailNotification,
+        private readonly LoggerInterface $logger
     ) {
-        $this->config = $config;
-        $this->registry = $registry;
-        $this->socialResource = $socialResource;
-        $this->customerRepository = $customerRepository;
-        $this->customerDataFactory = $customerDataFactory;
-        $this->storeManager = $storeManager;
-        $this->random = $random;
-        $this->groupManagement = $groupManagement;
-        $this->accountManagement = $accountManagement;
-        $this->emailNotification = $emailNotification;
-        $this->logger = $logger;
     }
 
     /**
@@ -171,7 +109,7 @@ class AccountManager
         if ($existingCustomer !== null) {
             $this->assertEmailVerified($profile, $provider);
 
-            $this->socialResource->link(
+            $this->socialIdentityRepository->link(
                 $identifier,
                 (int)$existingCustomer->getId(),
                 $code,
@@ -207,7 +145,7 @@ class AccountManager
      */
     private function getLinkedCustomer(string $identifier, string $code): ?CustomerInterface
     {
-        $customerId = $this->socialResource->getCustomerIdByIdentifier($identifier, $code);
+        $customerId = $this->socialIdentityRepository->getCustomerIdByIdentifier($identifier, $code);
         if ($customerId === null) {
             return null;
         }
@@ -219,7 +157,7 @@ class AccountManager
                 'Removed a social login relation pointing to a missing customer.',
                 ['provider' => $code, 'customer_id' => $customerId]
             );
-            $this->socialResource->unlinkByCustomerId($customerId);
+            $this->socialIdentityRepository->unlinkByCustomerId($customerId);
 
             return null;
         }
@@ -245,7 +183,7 @@ class AccountManager
      * Create a customer from a provider profile and link the identity.
      *
      * @param Profile $profile
-     * @param array<string, mixed> $provider
+     * @param array<string,mixed> $provider
      * @param string $email
      * @param string $identifier
      * @param int $websiteId
@@ -280,10 +218,10 @@ class AccountManager
                 $this->sendWelcomeEmail($customer);
             }
 
-            $this->socialResource->link(
+            $this->socialIdentityRepository->link(
                 $identifier,
                 (int)$customer->getId(),
-                $provider['code'],
+                (string)$provider['code'],
                 $welcomeEmailEnabled
             );
         } catch (AlreadyExistsException $exception) {
@@ -361,11 +299,10 @@ class AccountManager
     }
 
     /**
-     * Ensure the provider supplied a verified email address before an existing
-     * account is linked automatically.
+     * Ensure the provider returned a verified email before linking an account.
      *
      * @param Profile $profile
-     * @param array<string, mixed> $provider
+     * @param array<string,mixed> $provider
      * @return void
      * @throws LocalizedException
      */
@@ -387,7 +324,7 @@ class AccountManager
      * Check whether the provider returned a verified email address.
      *
      * @param Profile $profile
-     * @param array<string, mixed> $provider
+     * @param array<string,mixed> $provider
      * @return bool
      */
     private function isEmailVerified(Profile $profile, array $provider): bool
@@ -397,24 +334,17 @@ class AccountManager
             return false;
         }
 
-        $verified = $profile->emailVerified;
-        if (is_bool($verified)) {
-            return $verified;
+        $normalized = strtolower(trim((string)$profile->emailVerified));
+
+        if ($normalized === '1' || $normalized === 'true') {
+            return true;
         }
 
-        if (is_int($verified) || is_string($verified)) {
-            $normalized = strtolower(trim((string)$verified));
-
-            if ($normalized === '1' || $normalized === 'true') {
-                return true;
-            }
-
-            if ($normalized !== '' && strcasecmp($normalized, $email) === 0) {
-                return true;
-            }
+        if ($normalized !== '' && strcasecmp($normalized, $email) === 0) {
+            return true;
         }
 
-        return $provider['trust_email'];
+        return (bool)$provider['trust_email'];
     }
 
     /**

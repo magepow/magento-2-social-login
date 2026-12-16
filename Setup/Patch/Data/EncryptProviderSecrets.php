@@ -21,9 +21,15 @@ use Magento\Framework\Setup\Patch\DataPatchInterface;
 class EncryptProviderSecrets implements DataPatchInterface
 {
     /**
-     * Configuration path pattern of the provider secrets.
+     * Configuration path patterns of the provider secrets.
+     *
+     * The legacy pattern is still handled so that the values are encrypted
+     * before the configuration path migration patch moves them.
      */
-    private const CONFIG_PATH_PATTERN = 'sociallogin/%/app_secret';
+    private const CONFIG_PATH_PATTERNS = [
+        'sociallogin/%/app_secret',
+        'magepow_sociallogin/%/app_secret',
+    ];
 
     /**
      * Format of a value produced by the Magento encryptor.
@@ -35,25 +41,13 @@ class EncryptProviderSecrets implements DataPatchInterface
     private const ENCRYPTED_VALUE_PATTERN = '/^\d+:\d+:/';
 
     /**
-     * @var ResourceConnection
-     */
-    private $resourceConnection;
-
-    /**
-     * @var EncryptorInterface
-     */
-    private $encryptor;
-
-    /**
      * @param ResourceConnection $resourceConnection
      * @param EncryptorInterface $encryptor
      */
     public function __construct(
-        ResourceConnection $resourceConnection,
-        EncryptorInterface $encryptor
+        private readonly ResourceConnection $resourceConnection,
+        private readonly EncryptorInterface $encryptor
     ) {
-        $this->resourceConnection = $resourceConnection;
-        $this->encryptor = $encryptor;
     }
 
     /**
@@ -65,24 +59,27 @@ class EncryptProviderSecrets implements DataPatchInterface
     {
         $connection = $this->resourceConnection->getConnection();
         $table = $this->resourceConnection->getTableName('core_config_data');
-        $select = $connection->select()
-            ->from($table, ['config_id', 'value'])
-            ->where('path LIKE ?', self::CONFIG_PATH_PATTERN)
-            ->where('value IS NOT NULL')
-            ->where('value != ?', '');
 
-        foreach ($connection->fetchAll($select) as $row) {
-            $value = (string)$row['value'];
+        foreach (self::CONFIG_PATH_PATTERNS as $pattern) {
+            $select = $connection->select()
+                ->from($table, ['config_id', 'value'])
+                ->where('path LIKE ?', $pattern)
+                ->where('value IS NOT NULL')
+                ->where('value != ?', '');
 
-            if (preg_match(self::ENCRYPTED_VALUE_PATTERN, $value) === 1) {
-                continue;
+            foreach ($connection->fetchAll($select) as $row) {
+                $value = (string)$row['value'];
+
+                if (preg_match(self::ENCRYPTED_VALUE_PATTERN, $value) === 1) {
+                    continue;
+                }
+
+                $connection->update(
+                    $table,
+                    ['value' => $this->encryptor->encrypt($value)],
+                    ['config_id = ?' => (int)$row['config_id']]
+                );
             }
-
-            $connection->update(
-                $table,
-                ['value' => $this->encryptor->encrypt($value)],
-                ['config_id = ?' => (int)$row['config_id']]
-            );
         }
 
         return $this;

@@ -10,27 +10,29 @@ namespace Magepow\SocialLogin\Model;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\UrlInterface;
 use Magento\Store\Model\ScopeInterface;
+use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreManagerInterface;
+use Magepow\SocialLogin\Api\ConfigurationInterface;
 
 /**
  * Typed accessors for the Social Login system configuration.
  */
-class Config
+class Config implements ConfigurationInterface
 {
     /**
      * Root configuration path of the module.
      */
-    public const XML_PATH_MODULE = 'sociallogin';
+    public const XML_PATH_MODULE = 'magepow_sociallogin';
 
     /**
      * General configuration group.
      */
-    public const XML_PATH_GENERAL = 'sociallogin/general';
+    public const XML_PATH_GENERAL = 'magepow_sociallogin/general';
 
     /**
      * Provider configuration group pattern.
      */
-    public const XML_PATH_PROVIDER = 'sociallogin/%s';
+    public const XML_PATH_PROVIDER = 'magepow_sociallogin/%s';
 
     /**
      * Default Facebook Graph API version used by the Hybridauth adapter.
@@ -48,25 +50,13 @@ class Config
     private const PROVIDER_CODE_PATTERN = '/^[a-z0-9_]+$/';
 
     /**
-     * @var ScopeConfigInterface
-     */
-    private $scopeConfig;
-
-    /**
-     * @var StoreManagerInterface
-     */
-    private $storeManager;
-
-    /**
      * @param ScopeConfigInterface $scopeConfig
      * @param StoreManagerInterface $storeManager
      */
     public function __construct(
-        ScopeConfigInterface $scopeConfig,
-        StoreManagerInterface $storeManager
+        private readonly ScopeConfigInterface $scopeConfig,
+        private readonly StoreManagerInterface $storeManager
     ) {
-        $this->scopeConfig = $scopeConfig;
-        $this->storeManager = $storeManager;
     }
 
     /**
@@ -87,7 +77,7 @@ class Config
      * @param int|null $storeId
      * @return mixed
      */
-    public function getConfigGeneral(string $code = '', ?int $storeId = null)
+    public function getConfigGeneral(string $code = '', ?int $storeId = null): mixed
     {
         $path = self::XML_PATH_GENERAL . ($code !== '' ? '/' . $code : '');
 
@@ -101,7 +91,7 @@ class Config
      * @param int|null $storeId
      * @return mixed
      */
-    public function getConfigValue(string $path, ?int $storeId = null)
+    public function getConfigValue(string $path, ?int $storeId = null): mixed
     {
         return $this->scopeConfig->getValue($path, ScopeInterface::SCOPE_STORE, $storeId);
     }
@@ -143,7 +133,8 @@ class Config
      */
     public function isProviderConfigured(string $code, ?int $storeId = null): bool
     {
-        return $this->getAppId($code, $storeId) !== '' && $this->getAppSecret($code, $storeId) !== '';
+        return $this->getAppId($code, $storeId) !== ''
+            && $this->getAppSecret($code, $storeId) !== '';
     }
 
     /**
@@ -296,11 +287,14 @@ class Config
      */
     public function isSecure(?int $storeId = null): bool
     {
-        $baseUrl = (string)$this->storeManager
-            ->getStore($storeId)
-            ->getBaseUrl(UrlInterface::URL_TYPE_LINK);
+        $store = $this->storeManager->getStore($storeId);
+        if (!$store instanceof Store) {
+            return false;
+        }
 
-        return strpos($baseUrl, 'https://') === 0;
+        $baseUrl = (string)$store->getBaseUrl(UrlInterface::URL_TYPE_LINK);
+
+        return str_starts_with($baseUrl, 'https://');
     }
 
     /**
@@ -322,12 +316,16 @@ class Config
      *
      * @param int $storeId
      * @param string $route
-     * @param array<string, string|int> $params
+     * @param array<string,string|int> $params
      * @return string
      */
     private function getStoreUrl(int $storeId, string $route, array $params = []): string
     {
         $store = $this->storeManager->getStore($storeId);
+        if (!$store instanceof Store) {
+            return '';
+        }
+
         $baseUrl = $store->getBaseUrl(UrlInterface::URL_TYPE_LINK, $this->isSecure($storeId));
         $url = rtrim($baseUrl, '/') . '/' . ltrim($route, '/');
 
@@ -346,7 +344,7 @@ class Config
      * @param int|null $storeId
      * @return mixed
      */
-    private function getProviderValue(string $code, string $field, ?int $storeId = null)
+    private function getProviderValue(string $code, string $field, ?int $storeId = null): mixed
     {
         if (!$this->isValidProviderCode($code)) {
             return null;

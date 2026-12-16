@@ -1,13 +1,39 @@
 | Field | Value |
 | --- | --- |
-| Version | 2.0.0 |
-| Last updated | 2026-12-03 |
+| Version | 2.1.0 |
+| Last updated | 2026-12-16 |
 | Owner | Magepow |
 
 # Changelog
 
 All notable changes to the Magepow Social Login module are documented in this
 file.
+
+## 2.1.0 - 2026-12-16
+
+- Added service contracts under `Api/` for configuration, the provider
+  registry, authentication, customer account resolution and social identity
+  storage, bound through `etc/di.xml` and `etc/frontend/di.xml`.
+- Prefixed configuration paths, ACL resources, layout block names, events and
+  browser events with the module name. Added the `MigrateConfigPaths` data
+  patch to move legacy `sociallogin/` configuration values to
+  `magepow_sociallogin/`.
+- Renamed the redirect event to `magepow_sociallogin_get_login_redirect`.
+- Refactored the login controller into `LoginRedirectResolver`,
+  `LoginResponseRenderer` and `LoginService`, and replaced the deprecated block
+  escaper call with an injected `Escaper`.
+- Replaced the `window.socialCallback` global with the
+  `magepow:social-login:success` browser event and a namespaced RequireJS
+  module key.
+- Serialized the button `data-mage-init` configuration through
+  `SerializerInterface` and prefixed the module CSS classes with
+  `magepow-social-login`.
+- Updated constructor injection to promoted readonly properties, refreshed
+  `composer.json` (package `magepow/module-social-login`, `ext-mbstring`),
+  documentation, translation strings and unit tests, and added
+  `Setup/Uninstall`.
+- Added unit tests for the redirect resolver, popup response renderer, login
+  service and configuration path migration patch.
 
 ## 2.0.0 - 2026-12-03
 

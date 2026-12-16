@@ -8,9 +8,10 @@ declare(strict_types=1);
 namespace Magepow\SocialLogin\Test\Unit\ViewModel;
 
 use Magento\Framework\App\RequestInterface;
+use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Framework\UrlInterface;
-use Magepow\SocialLogin\Model\Config;
-use Magepow\SocialLogin\Model\Provider\Registry;
+use Magepow\SocialLogin\Api\ConfigurationInterface;
+use Magepow\SocialLogin\Api\ProviderRegistryInterface;
 use Magepow\SocialLogin\Model\System\Config\Source\Position;
 use Magepow\SocialLogin\ViewModel\SocialButtons;
 use PHPUnit\Framework\TestCase;
@@ -21,12 +22,12 @@ use PHPUnit\Framework\TestCase;
 class SocialButtonsTest extends TestCase
 {
     /**
-     * @var Config|\PHPUnit\Framework\MockObject\MockObject
+     * @var ConfigurationInterface|\PHPUnit\Framework\MockObject\MockObject
      */
     private $config;
 
     /**
-     * @var Registry|\PHPUnit\Framework\MockObject\MockObject
+     * @var ProviderRegistryInterface|\PHPUnit\Framework\MockObject\MockObject
      */
     private $registry;
 
@@ -45,8 +46,8 @@ class SocialButtonsTest extends TestCase
      */
     protected function setUp(): void
     {
-        $this->config = $this->createMock(Config::class);
-        $this->registry = $this->createMock(Registry::class);
+        $this->config = $this->createMock(ConfigurationInterface::class);
+        $this->registry = $this->createMock(ProviderRegistryInterface::class);
         $this->urlBuilder = $this->createMock(UrlInterface::class);
         $this->request = $this->createMock(RequestInterface::class);
 
@@ -123,6 +124,29 @@ class SocialButtonsTest extends TestCase
     }
 
     /**
+     * Verify that the button data-mage-init configuration is valid JSON.
+     *
+     * @return void
+     */
+    public function testGetButtonMageInitSerializesConfiguration(): void
+    {
+        $config = json_decode(
+            $this->createViewModel()->getButtonMageInit('google', 'https://shop.test/login?type=google'),
+            true
+        );
+
+        $this->assertSame(
+            [
+                'magepowSocialProvider' => [
+                    'url' => 'https://shop.test/login?type=google',
+                    'label' => 'google',
+                ],
+            ],
+            $config
+        );
+    }
+
+    /**
      * Build the view model with the shared mocks.
      *
      * @return SocialButtons
@@ -133,7 +157,8 @@ class SocialButtonsTest extends TestCase
             $this->config,
             $this->registry,
             $this->urlBuilder,
-            $this->request
+            $this->request,
+            new Json()
         );
     }
 }
